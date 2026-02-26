@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Slip Gaji Karyawan</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f6f9;
+      text-align: center;
+    }
+
+    .login-box {
+      width: 350px;
+      margin: 80px auto;
+      padding: 30px;
+      background: white;
+      border-radius: 8px;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    }
+
+    input {
+      width: 90%;
+      padding: 8px;
+      margin: 8px 0;
+    }
+
+    button {
+      padding: 8px 15px;
+      margin-top: 10px;
+      cursor: pointer;
+    }
+
+    .error {
+      color: red;
+      font-weight: bold;
+      margin-top: 10px;
+    }
+
+    .password-wrapper {
+      position: relative;
+    }
+
+    .toggle-btn {
+      position: absolute;
+      right: 25px;
+      top: 14px;
+      cursor: pointer;
+      font-size: 12px;
+      color: #555;
+    }
+  </style>
+</head>
+<body>
+
+<div class="login-box">
+  <h2>Login Slip Gaji</h2>
+
+  <input type="text" id="nik" placeholder="NIK">
+
+  <div class="password-wrapper">
+    <input type="password" id="password" placeholder="Password">
+    <span class="toggle-btn" onclick="togglePassword()">Show</span>
+  </div>
+
+  <button onclick="login()">Login</button>
+
+  <div id="result"></div>
+</div>
+
+<script>
+const API_URL = "https://script.google.com/macros/s/AKfycbw6z-dnmFwKMSvbD-QlLkjrnmWdrdMO3SbP2aNnGAuDOXLRG9qiU4bM8Ov0d8Ho_dO_/exec";
+
+function togglePassword() {
+  const pass = document.getElementById("password");
+  const toggle = document.querySelector(".toggle-btn");
+
+  if (pass.type === "password") {
+    pass.type = "text";
+    toggle.innerText = "Hide";
+  } else {
+    pass.type = "password";
+    toggle.innerText = "Show";
+  }
+}
+
+function login() {
+  const nik = document.getElementById("nik").value.trim();
+  const password = document.getElementById("password").value.trim();
+
+  if (!nik || !password) {
+    document.getElementById("result").innerHTML =
+      "<div class='error'>Harap isi NIK dan Password</div>";
+    return;
+  }
+
+  fetch(`${API_URL}?nik=${nik}&password=${password}`)
+    .then(res => res.json())
+    .then(response => {
+
+      if (!response.success) {
+        document.getElementById("result").innerHTML =
+          "<div class='error'>NIK/Password salah atau tidak terdaftar</div>";
+        return;
+      }
+
+      openSlip(response.data);
+    })
+    .catch(() => {
+      document.getElementById("result").innerHTML =
+        "<div class='error'>Terjadi kesalahan koneksi</div>";
+    });
+}
+
+function openSlip(data) {
+  const total = data[5] + data[6] - data[7];
+
+  const slipWindow = window.open("", "_blank");
+
+  slipWindow.document.write(`
+    <html>
+    <head>
+      <title>Slip Gaji</title>
+      <style>
+        body {
+          font-family: Arial;
+          padding: 40px;
+          background: white;
+        }
+
+        .container {
+          max-width: 600px;
+          margin: auto;
+          border: 1px solid #000;
+          padding: 30px;
+          position: relative;
+        }
+
+        .watermark {
+          position: absolute;
+          top: 40%;
+          left: 50%;
+          transform: translate(-50%, -50%);
+          font-size: 60px;
+          color: rgba(200,200,200,0.2);
+          z-index: 0;
+          pointer-events: none;
+        }
+
+        .content {
+          position: relative;
+          z-index: 1;
+        }
+
+        .header {
+          text-align: center;
+          margin-bottom: 20px;
+        }
+
+        .logo {
+          width: 80px;
+          margin-bottom: 10px;
+        }
+
+        hr {
+          margin: 15px 0;
+        }
+
+        .total {
+          font-size: 18px;
+          font-weight: bold;
+        }
+
+        .print-btn {
+          margin-top: 20px;
+          padding: 8px 15px;
+          cursor: pointer;
+        }
+
+        /* 🔥 INI YANG PENTING */
+        @media print {
+          .print-btn {
+            display: none;
+          }
+        }
+
+      </style>
+    </head>
+    <body>
+      <div class="container">
+        <div class="watermark">CONFIDENTIAL</div>
+
+        <div class="content">
+          <div class="header">
+            <img src="LOGO_PERUSAHAAN" class="logo">
+            <h2>PT NAMA PERUSAHAAN</h2>
+            <h3>Slip Gaji ${data[4]}</h3>
+          </div>
+
+          <p><strong>Nama:</strong> ${data[2]}</p>
+          <p><strong>Jabatan:</strong> ${data[3]}</p>
+
+          <hr>
+
+          <p>Gaji Pokok: Rp ${data[5].toLocaleString()}</p>
+          <p>Tunjangan: Rp ${data[6].toLocaleString()}</p>
+          <p>Potongan: Rp ${data[7].toLocaleString()}</p>
+
+          <hr>
+
+          <p class="total">Total Gaji: Rp ${total.toLocaleString()}</p>
+
+          <button class="print-btn" onclick="window.print()">Download PDF</button>
+        </div>
+      </div>
+    </body>
+    </html>
+  `);
+
+  slipWindow.document.close();
+}
+</script>
+
+</body>
+</html>
