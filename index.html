@@ -208,11 +208,10 @@ function openSlip(data) {
           <p>Potongan BPJS Kesehatan: Rp ${data[10].toLocaleString()}</p>
           <p>Potongan BPJS Ketenagakerjaan: Rp ${data[11].toLocaleString()}</p>
           <p>Pajak PPh21: Rp ${data[12].toLocaleString()}</p>
-          <p>Gaji Bersih: Rp ${data[13].toLocaleString()}</p>
-
+         
           <hr>
 
-          <p class="total">Total Gaji: Rp ${total.toLocaleString()}</p>
+          <p class="total">Total Gaji Bersih: Rp ${data[13].toLocaleString()}</p>
 
           <button class="print-btn" onclick="window.print()">Download PDF</button>
         </div>
