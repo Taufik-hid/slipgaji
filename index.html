@@ -110,6 +110,13 @@ function login() {
     });
 }
 
+function formatRupiah(value) {
+  if (!value || value == 0) {
+    return "-";
+  }
+  return "Rp " + Number(value).toLocaleString();
+}
+
 function openSlip(data) {
   const total = data[5] + data[6] - data[7];
 
@@ -200,18 +207,18 @@ function openSlip(data) {
 
           <hr>
 
-          <p>Gaji Pokok: Rp ${data[5].toLocaleString()}</p>
-          <p>Tunjangan: Rp ${data[6].toLocaleString()}</p>
-          <p>Lembur: Rp ${data[7].toLocaleString()}</p>
-          <p>Potongan Jam: Rp ${data[8].toLocaleString()}</p>
-          <p>Potongan Kehadiran: Rp ${data[9].toLocaleString()}</p>
-          <p>Potongan BPJS Kesehatan: Rp ${data[10].toLocaleString()}</p>
-          <p>Potongan BPJS Ketenagakerjaan: Rp ${data[11].toLocaleString()}</p>
-          <p>Pajak PPh21: Rp ${data[12].toLocaleString()}</p>
-         
+          <p>Gaji Pokok: ${formatRupiah(data[5])}</p>
+          <p>Tunjangan: ${formatRupiah(data[6])}</p>
+          <p>Lembur: ${formatRupiah(data[7])}</p>
+          <p>Potongan Jam: ${formatRupiah(data[8])}</p>
+          <p>Potongan Kehadiran: ${formatRupiah(data[9])}</p>
+          <p>Potongan BPJS Kesehatan: ${formatRupiah(data[10])}</p>
+          <p>Potongan BPJS Ketenagakerjaan: ${formatRupiah(data[11])}</p>
+          <p>Pajak PPh21: ${formatRupiah(data[12])}</p>
+
           <hr>
 
-          <p class="total">Total Gaji Bersih: Rp ${data[13].toLocaleString()}</p>
+          <p class="total">Total Gaji Bersih: ${formatRupiah(data[13])}</p>
 
           <button class="print-btn" onclick="window.print()">Download PDF</button>
         </div>
